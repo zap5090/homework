@@ -1,0 +1,62 @@
+import speech_recognition as sr
+from googletrans import Translator
+import pyttsx3
+engine = pyttsx3.init()
+
+def hablar(texto):
+    engine.say(texto)
+    engine.runAndWait()
+def main():
+    recognizer = sr.Recognizer()
+    translator = Translator()
+    mode = input("Quieres jugar o traducir? (jugar/traducir): ")
+    if mode == "jugar":
+        que_nivel = input("dificil, medio o fácil: ")
+    
+        if que_nivel == "facil":
+            print("Has elegido el nivel fácil. ¡Buena suerte!")
+            res = input("Can you tell me the spanish for'hello how are you?'")
+            if res == "hola como estas":
+                print("¡Correcto!") 
+        elif que_nivel == "medio":
+            print("Has elegido el nivel medio. ¡Buena suerte!")
+            res = input("Can you tell me the spanish for'how old are you?'")
+            if res == "Cuantos años tienes":
+                print("¡Correcto!")
+        elif que_nivel == "dificil":
+            print("Has elegido el nivel difícil. ¡Buena suerte!")
+            res = input("Can you tell me the spanish for'its 11 o'clock?'")
+            if res == "son las once":
+                print("¡Correcto!")
+    # Capturar audio desde el micrófono
+    if mode == "traducir":
+        with sr.Microphone() as mic:
+            print("🎙️ Por favor, habla ahora...")
+            recognizer.adjust_for_ambient_noise(mic, duration=1)
+            audio = recognizer.listen(mic, timeout=5, phrase_time_limit=8)
+
+    
+    # Convertir audio a texto usando el servicio de 
+    
+    try:
+        text = recognizer.recognize_google(audio, language="es-ES")
+        print("🎧 Texto reconocido:", text)
+    except sr.UnknownValueError:
+        print("No se pudo entender el audio. Intenta de nuevo.")
+        return
+    except sr.RequestError as e:
+        print("Error en el servicio de reconocimiento de voz:", e)
+        return
+
+    idioma = input("Ingrese el código del idioma al que desea traducir (ejemplo: 'en' para inglés): ")
+    translated = translator.translate(text, dest=idioma)
+    print(f"🌍 Traducción al '{idioma}':", translated.text)
+    res = input("¿Desea escuchar la traducción? (s/n): ")
+    if res == "s":
+        hablar(translated.text)
+    
+
+
+
+if __name__ == "__main__":
+    main()
